@@ -135,10 +135,36 @@ def test_update_pharms1(find_pharms_op):
     for item in new_pharms["points"]:
         assert(item["enabled"])
 
-def test_update_pharms1(find_pharms_op):
-    # check that if result is 100% True, it is unchanged
+def test_update_pharms2(find_pharms_op):
+    # check that if result is 100% False, it is unchanged
     pharms: dict = pms_json.load(find_pharms_op / "mole5.json")
     result = [False]*16
     new_pharms = update_pharm(pharms, result)
     for item in new_pharms["points"]:
         assert(not item["enabled"])
+
+def test_update_pharms3(find_pharms_op):
+    # check if 1 is true, that is changed
+    pharms: dict = pms_json.load(find_pharms_op / "mole5.json")
+    result = [False]*16
+    result[5] = True
+    new_pharms = update_pharm(pharms, result)
+    for index, item in enumerate(new_pharms["points"]):
+        if not index == 5:
+            assert(not item["enabled"])
+        else:
+            assert(item["enabled"])
+
+def test_update_pharms4(find_pharms_op):
+    # check if 3 is true, that is changed
+    pharms: dict = pms_json.load(find_pharms_op / "mole5.json")
+    result = [False]*16
+    result[5] = True
+    result[8] = True
+    result[10] = True
+    new_pharms = update_pharm(pharms, result)
+    for index, item in enumerate(new_pharms["points"]):
+        if not (index == 5 or index==8 or index==10):
+            assert(not item["enabled"])
+        else:
+            assert(item["enabled"])
