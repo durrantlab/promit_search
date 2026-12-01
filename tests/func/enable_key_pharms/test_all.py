@@ -33,11 +33,11 @@ def test_main2(find_pharms_op, protein_file, dict_check):
         output_json = (output_dir / f"mole{index}.json").resolve()
         file_check(output_json, dict_check)
 
-def test_main2(find_pharms_op, protein_file, dict_check):
+def test_main3(find_pharms_op, protein_file, dict_check):
     # check if many files. Otherwise the same tests
     input_dir: Path = find_pharms_op
     protein_file: Path = protein_file
-    output_dir: Path = LOCAL_DIR / "output" / "main2"
+    output_dir: Path = LOCAL_DIR / "output" / "main3"
     main(input_dir, protein_file, output_dir, {}, False)
     for index in range(1,6):
         output_json = (output_dir / "in" / f"mole{index}.json").resolve()
