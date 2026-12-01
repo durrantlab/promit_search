@@ -39,3 +39,9 @@ def test(input_dir, output_dir):
         new_json_file: Path = (output_dir / f"{sdf_file.stem}.json").resolve()
         write_interaction_pymol_script(result, sdf_file, PROT_FILE, 
             op_file, 7, new_json_file, 0.5)
+
+
+if __name__ == "__main__":
+    input_dir = (INPUT_DIR / "find_pharms_op1").resolve()
+    output_dir = (LOCAL_DIR / "output" / "test1").resolve()
+    test(input_dir, output_dir)
