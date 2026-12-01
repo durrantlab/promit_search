@@ -29,11 +29,9 @@ def test_main2(find_pharms_op, protein_file, dict_check):
     protein_file: Path = protein_file
     output_dir: Path = LOCAL_DIR / "output" / "main2"
     main(input_dir, protein_file, output_dir)
-    for index in range(1,5):
+    for index in range(1,6):
         output_json = (output_dir / "in" / f"mole{index}.json").resolve()
         file_check(output_json, dict_check)
-    output_json = (output_dir / f"mole5.json").resolve()
-    file_check(output_json, dict_check)
 
 
 
