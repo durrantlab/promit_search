@@ -65,8 +65,8 @@ def dict_check():
         Returns:
             if the check_dict includes all the keys
         """
-        for req_item in required_keys.items():
-            if not req_item in check_dict.items():
+        for req_item in required_keys.keys():
+            if not req_item in check_dict.keys():
                 return False
             if isinstance(required_keys[req_item], dict):
                 if not isinstance(check_dict[req_item], dict):
