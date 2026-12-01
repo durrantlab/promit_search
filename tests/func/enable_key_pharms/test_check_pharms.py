@@ -13,6 +13,7 @@ with warnings.catch_warnings(record=True):
 from promit_search.func.enable_key_pharms.lib.check_pharms.get_valid_pharms import get_valid_pharms
 from promit_search.func.enable_key_pharms.lib.setup_prolif_setts import setup_prolif_setts
 from promit_search.func.enable_key_pharms.lib.find_interactions import find_interactions
+from promit_search.func.enable_key_pharms.lib.check_pharms.update_pharm import update_pharm
 
 LOCAL_DIR = Path(os.path.dirname(__file__))
 
@@ -124,3 +125,20 @@ def test_get_valid_pharms8(find_pharms_op, protein_file):
     result = get_valid_pharms(pharms, supplier[0], inter_dict)
     assert(result[15])
     assert(result.count(True) == 1)
+
+
+def test_update_pharms1(find_pharms_op):
+    # check that if result is 100% True, it is unchanged
+    pharms: dict = pms_json.load(find_pharms_op / "mole5.json")
+    result = [True]*16
+    new_pharms = update_pharm(pharms, result)
+    for item in new_pharms["points"]:
+        assert(item["enabled"])
+
+def test_update_pharms1(find_pharms_op):
+    # check that if result is 100% True, it is unchanged
+    pharms: dict = pms_json.load(find_pharms_op / "mole5.json")
+    result = [False]*16
+    new_pharms = update_pharm(pharms, result)
+    for item in new_pharms["points"]:
+        assert(not item["enabled"])
