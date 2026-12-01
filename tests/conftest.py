@@ -43,9 +43,39 @@ def protein_file():
 def find_pharms_op():
     return DIR_SCRIPT / "input" / "find_pharms_op"
 
+@pytest.fixture
+def find_pharms_op1():
+    return DIR_SCRIPT / "input" / "find_pharms_op1"
+
+
 
 # helper functions
 import json
+
+@pytest.fixture()
+def dict_check():
+    def _dict_check(check_dict: dict, required_keys: dict):
+        """Will take a dict and make sure that it has all the keys listed
+        in the dictionary of keys
+
+        Args:
+            check_dict: dict being checked
+            required_keys: keys that need to exist
+
+        Returns:
+            if the check_dict includes all the keys
+        """
+        for req_item in required_keys.items():
+            if not req_item in check_dict.items():
+                return False
+            if isinstance(required_keys[req_item], dict):
+                if not isinstance(check_dict[req_item], dict):
+                    return False
+                return _dict_check(check_dict[req_item], required_keys[req_item])
+        return True
+    
+    return _dict_check
+
 
 @pytest.fixture()
 def json_compare():

@@ -20,7 +20,7 @@ from .lib.enable_pharms import enable_pharms
 from .lib.setup_prolif_setts import setup_prolif_setts
 from .lib.get_validate_recursive import get_validate_recursive
 
-def main(input_dir: str, protein_file: str, output_dir: str, prolif_settings: dict[str,str]={}, 
+def main(input_dir: str | Path, protein_file: str | Path, output_dir: str | Path, prolif_settings: dict[str,str]={}, 
          flatten: bool = True, create_dir: bool = True) -> None:
     """Will take in a directory with JSON and SDF pairs (should have same name). It will
     find all interactions between each molecule and protein, then enable / disable 
@@ -29,7 +29,8 @@ def main(input_dir: str, protein_file: str, output_dir: str, prolif_settings: di
     Args:
         input_dir: directory that holds all SDFs and JSONs. Can have subdirectories
         protein_file: the PDB the molecules were docked to / crystallized with
-        output_dir: where the final JSONs will be placed
+        output_dir: where the final JSONs will be placed.
+            The name of the file will be the name of the JSON in input
         prolif_settings: alternative settings for interaction finder program.
             Default is cut-offs that lined up with our chemical intuition
         flatten: if the directory structure of input is copied, or if all final
