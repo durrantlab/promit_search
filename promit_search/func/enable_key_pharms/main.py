@@ -60,7 +60,7 @@ def main(input_dir: str | Path, protein_file: str | Path, output_dir: str | Path
     sdf_to_json: dict[Path, Path] = match_sdf_json(sdf_files, json_files)
     # for each pair, enable / disable pharmacophores following interaction profile
     for sdf_path, json_path in sdf_to_json.items():
-        op_json_path: Path = get_op_path(output_dir, input_dir, sdf_path, flatten)
+        op_json_path: Path = get_op_path(output_dir, input_dir, json_path, flatten)
         enable_pharms(sdf_path,json_path, 
                     protein_mol, prolif_settings, op_json_path)
         
