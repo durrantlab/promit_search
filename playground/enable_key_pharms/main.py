@@ -42,6 +42,6 @@ def test(input_dir, output_dir):
 
 
 if __name__ == "__main__":
-    input_dir = (INPUT_DIR / "find_pharms_op1" / "in").resolve()
+    input_dir = (INPUT_DIR / "find_pharms_op" / "in").resolve()
     output_dir = (LOCAL_DIR / "output" / "test2").resolve()
     test(input_dir, output_dir)
