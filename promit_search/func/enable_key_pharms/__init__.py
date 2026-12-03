@@ -1,4 +1,5 @@
 
+from .main import main
 
 
-__all__ = []
+__all__ = ["main"]

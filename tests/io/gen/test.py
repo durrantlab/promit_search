@@ -4,7 +4,8 @@
 import pytest
 from pathlib import Path
 import os
-
+from promit_search.io import json
+from promit_search.io import sdf
 from promit_search.io import gen
 
 LOCAL_DIR = Path(os.path.dirname(__file__))
@@ -99,4 +100,20 @@ def test_type_verify(caffeine_sdf):
     with pytest.raises(Exception):
         gen.type_verify(caffeine_sdf, [])
 
+
+def test_get_validate_recursive1(find_pharms_op):
+    # quickly check that validate recursive actually works. 7 and 8 broken
+    files_list = gen.validate_files_rec(find_pharms_op, "sdf", sdf.validate)
+    assert(len(files_list) == 6)
+
+    for num in range(1, 7):
+        assert (f"mole{num}.sdf" in [item.name for item in files_list])
+
+def test_get_validate_recursive2(find_pharms_op):
+    # quickly check that validate recursive actually works. 6 and 8 broken.
+    files_list = gen.validate_files_rec(find_pharms_op, "json", json.validate)
+    assert(len(files_list) == 6)
+
+    for num in range(1, 6):
+        assert (f"mole{num}.json" in [item.name for item in files_list])
 

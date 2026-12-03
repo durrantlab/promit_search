@@ -18,7 +18,6 @@ from .lib.match_sdf_json import match_sdf_json
 from .lib.get_op_path import get_op_path
 from .lib.enable_pharms import enable_pharms
 from .lib.setup_prolif_setts import setup_prolif_setts
-from .lib.get_validate_recursive import get_validate_recursive
 
 def main(input_dir: str | Path, protein_file: str | Path, output_dir: str | Path, prolif_settings: dict[str,str]={}, 
          flatten: bool = True, create_dir: bool = True) -> None:
@@ -50,11 +49,11 @@ def main(input_dir: str | Path, protein_file: str | Path, output_dir: str | Path
     prolif_settings = setup_prolif_setts(prolif_settings)
     # get all SDFs
     input_dir: Path = Path(input_dir).resolve()
-    sdf_files: list[Path] = get_validate_recursive(input_dir, "sdf", sdf.validate)
+    sdf_files: list[Path] = gen.validate_files_rec(input_dir, "sdf", sdf.validate)
     # get all JSONs
     input_dir: Path = Path(input_dir).resolve()
     valid_dict: dict = {"points":["x","y","z","enabled","name"]}
-    json_files: list[Path] = get_validate_recursive(input_dir, "json", 
+    json_files: list[Path] = gen.validate_files_rec(input_dir, "json", 
                                 json.validate, {"keys_dict": valid_dict})
     # pair up JSONs and SDFs
     sdf_to_json: dict[Path, Path] = match_sdf_json(sdf_files, json_files)
