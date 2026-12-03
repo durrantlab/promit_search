@@ -6,7 +6,7 @@ from .dir_verify import dir_verify
 
 from loguru import logger
 
-def get_validate_recursive(input_dir: Path, file_type: str, validate, valid_kwarg = {},
+def validate_files_rec(input_dir: Path, file_type: str, validate, valid_kwarg = {},
                            min: int = 1) -> list[Path]:
     """Takes in a directory to recursively search. Will then 
     validate each result and only return ones that pass
