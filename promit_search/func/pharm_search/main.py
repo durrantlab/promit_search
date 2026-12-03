@@ -1,3 +1,4 @@
+from numpy.lib.user_array import temp
 
 from pathlib import Path
 from loguru import logger
@@ -6,8 +7,13 @@ from loguru import logger
 from promit_search.io import gen
 from promit_search.io import json
 
+
+from .get_op_path import get_op_path
+from .manual_loop import manual_loop
+
 def main(type: str, hit_target: int, input_dir: str | Path, output_dir: str | Path,
-         disable_order: list[str] = [], flatten: bool = True, create_dir: bool = True):
+         temp_input_dir: str | Path | None = None, disable_order: list[str] = [], 
+         flatten: bool = True, create_dir: bool = True):
     """Will take a directory with pharmacophore JSONs, and run an iterative
     pharmacophore search on them. Means it will keep searching until
     reaching 'hit_target' unique molecules.
@@ -25,6 +31,8 @@ def main(type: str, hit_target: int, input_dir: str | Path, output_dir: str | Pa
         hit_target: the number of hits for each JSON to find
         input_dir: the directory where input pharmacophore JSONS are stored
         output_dir: the directory where all sdf / cvs will be placed
+        temp_input_dir: if manual, this is where JSONs to be uploaded, and 
+            downloaded SDFs ae placed
         disable_order: if a pharmacophore search does not return enough
             molecules, it will start disabling them. This is order it is
             Default: ['hydrophobic', 'pipi', 'h-bond', 'electrostatic']
@@ -40,10 +48,21 @@ def main(type: str, hit_target: int, input_dir: str | Path, output_dir: str | Pa
         raise Exception("Invalid hit target value")
     if disable_order:
         pass # ONCE IMPLEMENTED, CREATE THIS CHECK!!!
+    output_dir: Path = Path(output_dir).resolve()
+    gen.dir_verify(output_dir, create_dir)
     # validate input dir / files
     input_dir: Path = Path(input_dir).resolve()
     gen.dir_verify(input_dir)
     valid_dict: dict = {"points":["x","y","z","enabled","name"]}
     input_jsons: list[Path] = gen.validate_files_rec(input_dir, "json", 
                                 json.validate, {"keys_dict": valid_dict})
-    # for each
+    # setup the storage temp
+    storage_temp: Path = (output_dir / "temp_storage_l178js801ga").resolve()
+    # for each json, run the search
+    gen.dir_verify(storage_temp, True)
+    if type == "manual":
+        manual_loop(input_jsons, output_dir, temp_input_dir, input_dir,
+            flatten, hit_target, storage_temp, disable_order)
+    if type == "local":
+        pass
+    # clear temps
