@@ -40,11 +40,27 @@ def test_update_hash(main_input_dir):
     hash = update_hash(dict(), moles, template_mol)
     assert(len(hash) == 4)
 
-    # add completly unique
+    # add identical
     hash2 = update_hash(hash, moles, template_mol)
     assert(hash == hash2)
 
-    # add identical
-
+    # add completly new
+    moles = validate_given_sdf(input_dir / "user_input5")[0]
+    assert(isinstance(moles, Chem.SDMolSupplier))
+    hash = update_hash(dict(), moles, template_mol)
+    assert(len(hash) == 3)
+    moles = validate_given_sdf(input_dir / "user_input6")[0]
+    assert(isinstance(moles, Chem.SDMolSupplier))
+    hash = update_hash(hash, moles, template_mol)
+    assert(len(hash) == 4)
 
     # add some new
+    moles = validate_given_sdf(input_dir / "user_input5")[0]
+    assert(isinstance(moles, Chem.SDMolSupplier))
+    hash2 = update_hash(dict(), moles, template_mol)
+    assert(len(hash2) == 3)
+    moles = validate_given_sdf(input_dir / "user_input7")[0]
+    assert(isinstance(moles, Chem.SDMolSupplier))
+    hash2 = update_hash(hash2, moles, template_mol)
+    assert(len(hash2) == 4)
+    assert(hash == hash2)
