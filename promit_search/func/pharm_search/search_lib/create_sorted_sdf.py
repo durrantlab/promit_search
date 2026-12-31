@@ -1,3 +1,7 @@
+
+"""Takes the moles sorted by RMSD and writes them into 1 SDF in that order 
+"""
+
 from loguru import logger
 from pathlib import Path
 
@@ -16,3 +20,4 @@ def create_sorted_sdf(sorted_mols: list[Chem.Mol], sdf_file: Path):
     with Chem.SDWriter(sdf_file) as writer:
         for mol in sorted_mols:
             writer.write(mol)
+    logger.info("Wrote molecules to sdf: {}".format(sdf_file.name))

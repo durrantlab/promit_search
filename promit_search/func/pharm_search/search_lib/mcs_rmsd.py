@@ -1,19 +1,24 @@
+
+"""Calculates maximum common substructure RMSD for 2 molecules 
+"""
+
 from rdkit import Chem
 from rdkit.Chem import rdFMCS, rdMolAlign
 
 
 def mcs_rmsd(ref_mol: Chem.Mol, prb_mol: Chem.Mol) -> tuple[float, rdFMCS.MCSResult]:
-    """Calculates the maximum common substructure for 2 molecules.
+    """Calculates the maximum common substructure RMSD for 2 molecules.
 
     Args:
         ref_mol: first molecule
         prb_mol: second molecule
 
     Returns:
-        _type_: _description_
+        The mcs RMSD for the 2 molecules
+        mcs object
     """
     # prepare molecules
-    ref = Chem.RemoveHs(ref_mol)      # heavy atoms only
+    ref = Chem.RemoveHs(ref_mol)
     prb = Chem.RemoveHs(prb_mol)
     # find maximum common substructures
     mcs = rdFMCS.FindMCS(

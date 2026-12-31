@@ -1,5 +1,7 @@
 
-
+"""Prompts user to upload JSON and download SDF. Validates result. 
+Also allows breaking from the manual search for this molecule.
+"""
 
 
 from pathlib import Path
@@ -27,17 +29,19 @@ def user_input(iter_name: str, json_input: Path, temp_folder: Path,
         temp_folder: where final SDF should be placed
 
     Returns:
-        The molecules returned from website. Or None if user breaks
+        The molecules returned from website or None if user breaks.
+        The path of the molecules SDF
     """
    
     while True:
         mess: str = "Search #{} for {} put into {}. \
             Upload to pharmit server, search, and put hits into same folder. Then \
             Click enter here.".format(iter_name, json_input.name, temp_folder)
-        logger.info(mess)
+        print(mess)
         ret: str = input()
         # if return is escape, break
         if ret.lower() == "esc":
+            logger.info("Broke out of manual pharmacophore search")
             return (None, Path())
         # validate input. Errors messages inside it.
         (moles, sdf_file) = validate_given_sdf(temp_folder)

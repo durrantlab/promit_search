@@ -1,4 +1,7 @@
-from rdkit.Chem import SDMolSupplier
+
+"""Takes in a list of rdkit molecules, and for new ones, adds them to
+molecule hashmap.
+"""
 
 from loguru import logger
 from pathlib import Path
@@ -6,16 +9,18 @@ from pathlib import Path
 import warnings
 with warnings.catch_warnings(record=True):
     from rdkit import Chem
+    from rdkit.Chem import SDMolSupplier
 
 from .mcs_rmsd import mcs_rmsd
 
-def update_hash(mole_rmsd_hash: dict[str, Chem.Mol], moles: SDMolSupplier, initial_molecule: Chem.Mol) -> dict[str, Chem.Mol]:
-    """Takes in the mole name --> RMSD hash and the newest batch of 
+def update_hash(mole_hash: dict[str, Chem.Mol], moles: SDMolSupplier, initial_molecule: Chem.Mol) -> dict[str, Chem.Mol]:
+    """Takes in the mole name --> RDKit hash and the newest batch of 
     SDFs. Finds the RMSD for them, and then adds to the hash if not already present
 
     Args:
-        mole_rmsd_hash: hashmap. Takes molecule name and returns its RMSD
-        pharm_sdf_op: list of all the molecules to be added
+        mole_hash: hashmap. Takes molecule name and returns its RDKit molecule
+        moles: the molecules to be added
+        initial_molecule: the initial molecule. How RMSD is found.
 
     Returns:
         the hashmap with new values added in
@@ -25,7 +30,7 @@ def update_hash(mole_rmsd_hash: dict[str, Chem.Mol], moles: SDMolSupplier, initi
     for mol in moles:
         # get name and see if present
         name: str = mol.GetProp("_Name").strip()
-        if name in mole_rmsd_hash:
+        if name in mole_hash:
             continue
         # calculate RMSD
         (rmsd, mcs) = mcs_rmsd(mol, initial_molecule)
@@ -33,8 +38,8 @@ def update_hash(mole_rmsd_hash: dict[str, Chem.Mol], moles: SDMolSupplier, initi
             continue
         # update mol
         mol.SetDoubleProp("rmsd", rmsd)
-        mole_rmsd_hash[name] = mol
+        mole_hash[name] = mol
         new = new + 1
     # return
-    logger.info("Found {} new molecules. Total is now {}".format(new, len(mole_rmsd_hash)))
-    return mole_rmsd_hash
+    logger.info("Found {} new molecules. Total is now {}".format(new, len(mole_hash)))
+    return mole_hash

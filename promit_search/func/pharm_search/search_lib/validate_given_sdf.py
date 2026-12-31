@@ -1,4 +1,6 @@
-from rdkit.Chem.rdmolfiles import SDMolSupplier
+
+"""Validates if user gave SDF and if it is valid. Returns helpful errors.
+"""
 
 from pathlib import Path 
 from loguru import logger
@@ -6,6 +8,7 @@ from loguru import logger
 import warnings
 with warnings.catch_warnings(record=True):
     from rdkit import Chem
+    from rdkit.Chem.rdmolfiles import SDMolSupplier
 
 from promit_search.io import sdf
 from promit_search.io import gen
@@ -20,6 +23,7 @@ def validate_given_sdf(temp_folder: Path) -> tuple[Chem.SDMolSupplier | None, Pa
 
     Returns:
         if valid, returns RDKit iterator. If invalid, returns None
+        The path of the molecules SDF
     """
 
     # get all SDFs
