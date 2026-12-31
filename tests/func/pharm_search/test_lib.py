@@ -74,7 +74,8 @@ def test_create_sorted_list(main_input_dir):
     # create the sorted list
     input_dir: Path = (main_input_dir / "pharm_search").resolve()
     csv_file: Path = (LOCAL_DIR / "output" / "op.csv").resolve()
-    csv_file.unlink()
+    if csv_file.is_file():
+        csv_file.unlink()
     template_path: Path = (input_dir / "template.sdf").resolve()
     template_mol = Chem.MolFromMolFile(str(template_path), removeHs=False)
     moles = validate_given_sdf(input_dir / "user_input1")[0]
@@ -98,7 +99,8 @@ def test_sorted_sdf(main_input_dir):
     input_dir: Path = (main_input_dir / "pharm_search").resolve()
     csv_file: Path = (LOCAL_DIR / "output" / "op.csv").resolve()
     sdf_file: Path = (LOCAL_DIR / "output" / "op.sdf").resolve()
-    sdf_file.unlink()
+    if sdf_file.is_file():
+        sdf_file.unlink()
     template_path: Path = (input_dir / "template.sdf").resolve()
     template_mol = Chem.MolFromMolFile(str(template_path), removeHs=False)
     moles = validate_given_sdf(input_dir / "user_input1")[0]
