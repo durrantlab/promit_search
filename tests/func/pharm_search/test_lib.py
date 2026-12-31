@@ -22,7 +22,7 @@ def test_validate_given_sdf1(main_input_dir):
 
     # test if valid sdf
     assert(validate_given_sdf(input_dir / "user_input1")[0] != None)
-    assert(validate_given_sdf(input_dir / "user_input1")[0] == (input_dir / "user_input1" / "mol0.sdf").resolve())
+    assert(validate_given_sdf(input_dir / "user_input1")[1] == (input_dir / "user_input1" / "mol0.sdf").resolve())
 
 
 

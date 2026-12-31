@@ -33,8 +33,8 @@ def validate_given_sdf(temp_folder: Path) -> tuple[Chem.SDMolSupplier | None, Pa
         logger.warning("No valid SDF found. Make sure it is in {} and has .sdf ending.".format(temp_folder))
         return (None, Path())
     if len(path_list) > 1:
-        logger.warning("Too many SDFs in folder. Should only be 1. Check {} and make sure only \
-            the just downloaded sdf is present.".format(temp_folder))
+        logger.warning("Too many SDFs in folder. Should only be 1. Check {} and make sure only the just downloaded sdf is present."
+            .format(temp_folder))
         return (None, Path())
     # check overall valid
     try:
