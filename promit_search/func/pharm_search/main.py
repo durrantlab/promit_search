@@ -15,7 +15,7 @@ from .link_JSON_mole import link_JSON_mole
 
 
 def main(type: str, input_JSON_dir: str | Path, input_mole_dir: str | Path, output_dir: str | Path,
-         temp_input_dir: str | Path | None = None, hit_target: int = 2000, RMSD_cutoff: float = 2.0,
+         temp_input_dir: str | Path | None = None, hit_target: int = 2000, rmsd_cutoff: float = 2.0,
          disable_order: list[str] = [], max_disable: int = 0, flatten: bool = True, create_dir: bool = True):
     """Will take a directory with pharmacophore JSONs, and run an iterative
     pharmacophore search on them. Means it will keep searching until
@@ -41,7 +41,7 @@ def main(type: str, input_JSON_dir: str | Path, input_mole_dir: str | Path, outp
         hit_target (optional): the number of hits for each JSON to find
             If 0 is given, means will give all possible hits. Will complete all iterations.
             Default: 2000
-        RMSD_cutoff (optional): the maximum RMSD for each, found using common substructure in RDKit.
+        rmsd_cutoff (optional): the maximum RMSD for each, found using common substructure in RDKit.
             In units of angstroms
             If 0 is given, means will give all hits. 
             Default: 2.0
@@ -63,7 +63,7 @@ def main(type: str, input_JSON_dir: str | Path, input_mole_dir: str | Path, outp
         raise Exception("Invalid type input")
     if hit_target < 0:
         raise Exception("Invalid hit target value")
-    if RMSD_cutoff < 0:
+    if rmsd_cutoff < 0:
         raise Exception("Invalid hit RMSD cutoff")
     if disable_order:
         pass # ONCE IMPLEMENTED, CREATE THIS CHECK!!!
@@ -77,6 +77,6 @@ def main(type: str, input_JSON_dir: str | Path, input_mole_dir: str | Path, outp
     # for each json, run the search
     gen.dir_verify(storage_temp, True)
     if type == "manual":
-        manual_loop(input, input_JSON_dir, output_dir, temp_input_dir, flatten, hit_target, disable_order)
+        manual_loop(input, input_JSON_dir, output_dir, temp_input_dir, flatten, hit_target, rmsd_cutoff, disable_order)
     if type == "local":
         pass

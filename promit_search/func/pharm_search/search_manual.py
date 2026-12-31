@@ -18,7 +18,7 @@ from .search_lib.create_sorted_sdf import create_sorted_sdf
 
 
 def search_manual(json_input: Path, initial_molecule: Chem.Mol, sdf_output: Path, 
-    csv_output: Path, hit_target: int, temp_input: Path, disable_order: list[str]):
+    csv_output: Path, hit_target: int, temp_input: Path, rmsd_cutoff: float, disable_order: list[str]):
     """Takes in a pharmacophore JSON and the initial molecule. Gets user to run
     website-searches for a variety of different pharmacophores until hit_target reached or then
     cancel.
@@ -34,6 +34,8 @@ def search_manual(json_input: Path, initial_molecule: Chem.Mol, sdf_output: Path
         hit_target: the goal number of molecules
         temp_input: folder where program generated pharmacophores are placed,
             and the user downloads pharmits SDFs
+        rmsd_cutoff: the highest allowed RMSD for a molecule
+            Calculated via common substructure
         disable_order: order pharamcophore types are disabled in
             Default: ['hydrophobic', 'pipi', 'h-bond', 'electrostatic']
     """
@@ -50,7 +52,7 @@ def search_manual(json_input: Path, initial_molecule: Chem.Mol, sdf_output: Path
         if sdfs == None:
             break
         # update hash with new molecules
-        mole_hash: dict[str, Mol] = update_hash(mole_hash, sdfs, initial_molecule)
+        mole_hash: dict[str, Mol] = update_hash(mole_hash, sdfs, initial_molecule, rmsd_cutoff)
         # delete JSON and SDF
         curr_json.unlink()
         sdf_path.unlink()
