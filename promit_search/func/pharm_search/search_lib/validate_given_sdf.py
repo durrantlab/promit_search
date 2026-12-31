@@ -1,7 +1,41 @@
+from rdkit.Chem.rdmolfiles import SDMolSupplier
+
 from pathlib import Path 
+from loguru import logger
+
+import warnings
+with warnings.catch_warnings(record=True):
+    from rdkit import Chem
 
 from promit_search.io import sdf
+from promit_search.io import gen
 
 
+def validate_given_sdf(temp_folder: Path) -> Chem.SDMolSupplier | None:
+    """Will check temp folder for SDF and validate it.
+    Return what is wrong with it, if invalid
 
-def validate_given_sdf():
+    Args:
+        temp_folder: folder where SDF should be found
+
+    Returns:
+        if valid, returns RDKit iterator. If invalid, returns None
+    """
+
+    # get all SDFs
+    path_list: list[Path] = gen.find_files_rec(temp_folder, ["sdf"])
+    # check count
+    if len(path_list) == 0:
+        logger.warning("No valid SDF found. Make sure it is in {} and has .sdf ending.".format(temp_folder))
+        return None
+    if len(path_list) > 1:
+        logger.warning("Too many SDFs in folder. Should only be 1. Check {} and make sure only \
+            the just downloaded sdf is present.".format(temp_folder))
+        return None
+    # check overall valid
+    try:
+        sdf_list: SDMolSupplier = sdf.validate(path_list[0])
+        logger.info("{} successfully loaded.".format(path_list[0].name))
+        return sdf_list
+    except:
+        return None

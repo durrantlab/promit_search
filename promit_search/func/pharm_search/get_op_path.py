@@ -1,4 +1,3 @@
-from rdkit.Chem.BRICS import t
 from loguru import logger
 from pathlib import Path 
 

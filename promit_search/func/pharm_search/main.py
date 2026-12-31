@@ -11,9 +11,9 @@ from promit_search.io import json
 from .get_op_path import get_op_path
 from .manual_loop import manual_loop
 
-def main(type: str, hit_target: int, input_dir: str | Path, output_dir: str | Path,
-         temp_input_dir: str | Path | None = None, disable_order: list[str] = [], 
-         flatten: bool = True, create_dir: bool = True):
+def main(type: str, input_dir: str | Path, output_dir: str | Path,
+         temp_input_dir: str | Path | None = None, hit_target: int = 2000, RMSD_cutoff: float = 2.0,
+         disable_order: list[str] = [], flatten: bool = True, create_dir: bool = True):
     """Will take a directory with pharmacophore JSONs, and run an iterative
     pharmacophore search on them. Means it will keep searching until
     reaching 'hit_target' unique molecules.
@@ -28,11 +28,16 @@ def main(type: str, hit_target: int, input_dir: str | Path, output_dir: str | Pa
             "local": will run local installation of pharmit. Needs database
             "manual": will require user to manually upload JSONs and
                 download hits from pharmit webserver
-        hit_target: the number of hits for each JSON to find
         input_dir: the directory where input pharmacophore JSONS are stored
         output_dir: the directory where all sdf / cvs will be placed
         temp_input_dir: if manual, this is where JSONs to be uploaded, and 
             downloaded SDFs ae placed
+        hit_target: the number of hits for each JSON to find
+            If 0 is given, means will give all possible hits. Will complete all iterations.
+        RMSD_cutoff: the maximum RMSD for each, found using common substructure in RDKit.
+            In units of angstroms
+            If 0 is given, means will give all hits. 
+            Default: 2.0
         disable_order: if a pharmacophore search does not return enough
             molecules, it will start disabling them. This is order it is
             Default: ['hydrophobic', 'pipi', 'h-bond', 'electrostatic']
@@ -44,8 +49,10 @@ def main(type: str, hit_target: int, input_dir: str | Path, output_dir: str | Pa
     # verify basic inputs
     if not type in ["local", "manual"]:
         raise Exception("Invalid type input")
-    if hit_target < 1:
+    if hit_target < 0:
         raise Exception("Invalid hit target value")
+    if RMSD_cutoff < 0:
+        raise Exception("Invalid hit RMSD cutoff")
     if disable_order:
         pass # ONCE IMPLEMENTED, CREATE THIS CHECK!!!
     output_dir: Path = Path(output_dir).resolve()

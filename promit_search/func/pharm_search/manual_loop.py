@@ -26,7 +26,7 @@ def manual_loop(input_jsons: list[Path], output_dir: Path, temp_input_dir: str |
     Raises:
         Exception: if the input temp given is invalid
     """
-    # create temp input
+    # verify and create temp input
     if temp_input_dir == None:
         raise Exception("Need a valid temp input dir")
     else:
