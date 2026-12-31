@@ -47,6 +47,9 @@ def find_pharms_op():
 def find_pharms_op1():
     return DIR_SCRIPT / "input" / "find_pharms_op1"
 
+@pytest.fixture
+def main_input_dir():
+    return DIR_SCRIPT / "input"
 
 
 # helper functions
