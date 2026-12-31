@@ -28,6 +28,7 @@ def validate_given_sdf(temp_folder: Path) -> tuple[Chem.SDMolSupplier | None, Pa
 
     # get all SDFs
     path_list: list[Path] = gen.find_files_rec(temp_folder, ["sdf"])
+    logger.info("{} SDFs found".format(len(path_list)))
     # check count
     if len(path_list) == 0:
         logger.warning("No valid SDF found. Make sure it is in {} and has .sdf ending.".format(temp_folder))
