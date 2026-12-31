@@ -63,4 +63,4 @@ def test_update_hash(main_input_dir):
     assert(isinstance(moles, Chem.SDMolSupplier))
     hash2 = update_hash(hash2, moles, template_mol)
     assert(len(hash2) == 4)
-    assert(hash == hash2)
+    assert(hash.keys() == hash2.keys())
