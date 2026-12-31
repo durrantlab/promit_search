@@ -11,7 +11,7 @@ from promit_search.io import sdf
 from promit_search.io import gen
 
 
-def validate_given_sdf(temp_folder: Path) -> Chem.SDMolSupplier | None:
+def validate_given_sdf(temp_folder: Path) -> tuple[Chem.SDMolSupplier | None, Path]:
     """Will check temp folder for SDF and validate it.
     Return what is wrong with it, if invalid
 
@@ -27,15 +27,15 @@ def validate_given_sdf(temp_folder: Path) -> Chem.SDMolSupplier | None:
     # check count
     if len(path_list) == 0:
         logger.warning("No valid SDF found. Make sure it is in {} and has .sdf ending.".format(temp_folder))
-        return None
+        return (None, Path())
     if len(path_list) > 1:
         logger.warning("Too many SDFs in folder. Should only be 1. Check {} and make sure only \
             the just downloaded sdf is present.".format(temp_folder))
-        return None
+        return (None, Path())
     # check overall valid
     try:
         sdf_list: SDMolSupplier = sdf.validate(path_list[0])
         logger.info("{} successfully loaded.".format(path_list[0].name))
-        return sdf_list
+        return (sdf_list, path_list[0])
     except:
-        return None
+        return (None, Path())

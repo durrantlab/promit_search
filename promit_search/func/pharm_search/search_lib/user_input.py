@@ -15,7 +15,7 @@ from .validate_given_sdf import validate_given_sdf
 
 
 def user_input(iter_name: str, json_input: Path, temp_folder: Path,
-    ) -> Chem.SDMolSupplier | None:
+    ) -> tuple[Chem.SDMolSupplier | None, Path]:
     """Once a JSON has been given to user, will wait for them to upload to pharmit
     and download the result. If valid, returns the molecules inside. Else, asks again.
 
@@ -38,9 +38,9 @@ def user_input(iter_name: str, json_input: Path, temp_folder: Path,
         ret: str = input()
         # if return is escape, break
         if ret.lower() == "esc":
-            return None
+            return (None, Path())
         # validate input. Errors messages inside it.
-        given_sdf: Chem.SDMolSupplier | None = validate_given_sdf(temp_folder)
+        (moles, sdf_file) = validate_given_sdf(temp_folder)
         # if it is valid return it. Else loop continues
-        if isinstance(given_sdf, Chem.SDMolSupplier):
-            return given_sdf
+        if isinstance(moles, Chem.SDMolSupplier):
+            return (moles, sdf_file)
