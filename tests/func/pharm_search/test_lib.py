@@ -4,11 +4,13 @@
 import pytest
 from pathlib import Path
 import os
+import csv
 
 from rdkit import Chem
 
 from promit_search.func.pharm_search.search_lib.validate_given_sdf import validate_given_sdf
 from promit_search.func.pharm_search.search_lib.update_hash import update_hash
+from promit_search.func.pharm_search.search_lib.create_sorted_list import create_sorted_list
 
 LOCAL_DIR = Path(os.path.dirname(__file__))
 
@@ -64,3 +66,25 @@ def test_update_hash(main_input_dir):
     hash2 = update_hash(hash2, moles, template_mol)
     assert(len(hash2) == 4)
     assert(hash.keys() == hash2.keys())
+
+def test_create_sorted_list(main_input_dir):
+    # create the sorted list
+    input_dir: Path = (main_input_dir / "pharm_search").resolve()
+    csv_file: Path = (LOCAL_DIR / "output" / "op.csv").resolve()
+    template_path: Path = (input_dir / "template.sdf").resolve()
+    template_mol = Chem.MolFromMolFile(str(template_path), removeHs=False)
+    moles = validate_given_sdf(input_dir / "user_input1")[0]
+    assert(isinstance(moles, Chem.SDMolSupplier))
+    hash = update_hash(dict(), moles, template_mol)
+    sorted = create_sorted_list(hash, csv_file)
+   
+    # check that it is actually in order
+    rmsds = [float(m.GetProp("rmsd")) for m in sorted]
+    assert all(a <= b for a, b in zip(rmsds, rmsds[1:]))
+
+    # check csv is created and has correct formatting
+    assert(csv_file.is_file())
+    with open(csv_file, newline="") as f:
+        rows = list(csv.reader(f))
+    assert len(rows) == 4
+    assert all(len(r) == 2 for r in rows)
