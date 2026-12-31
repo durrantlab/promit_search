@@ -1,3 +1,7 @@
+
+"""Takes mostly validated inputs and runs manual search on all of them 
+"""
+
 from pathlib import Path
 from loguru import logger
 
@@ -5,40 +9,47 @@ from loguru import logger
 from promit_search.io import gen
 from promit_search.io import json
 
+import warnings
+with warnings.catch_warnings(record=True):
+    from rdkit import Chem
+    from rdkit.Chem.rdchem import Mol
 
 from .get_op_path import get_op_path
 from .search_manual import search_manual
 
-def manual_loop(input_jsons: list[Path], output_dir: Path, temp_input_dir: str | Path | None, 
-    input_dir: Path, flatten: bool, hit_target: int, storage_temp: Path, disable_order: list):
-    """_summary_
+def manual_loop(input: dict[Path, Path], input_parent: Path, output_dir: Path, temp_input: str | Path | None, 
+    flatten: bool, hit_target: int, disable_order: list) -> None:
+    """Will take a list of pharmacophore JSONS and their respective molecules, and run
+    a manual search on all of them
 
     Args:
-        input_jsons: _description_
-        output_dir: _description_
-        temp_input_dir: 
-        input_dir: _description_
-        flatten: _description_
-        hit_target: _description_
-        storage_temp: _description_
-        disable_order: _description_
+        input: each pharmacophore JSON and initial molecule pair
+            Already validated
+        input_parent: the parent directory that holds all inputs
+            Already validated
+        output_dir: root dir where the CSV and SDF will be placed for all molecules
+            Already validated
+        temp_input: where JSON for user to upload and downloaded SDF are placed
+            Not validated
+        flatten: if the output directory removes filed structure of input directory
+        hit_target: the goal number of molecules
+            Already validated
+        disable_order: order pharamcophore types are disabled in
+            Default: ['hydrophobic', 'pipi', 'h-bond', 'electrostatic']
 
     Raises:
-        Exception: if the input temp given is invalid
+        Exception: If there is no valid temp input directory given
     """
-    # NEED TO ADD IN INITIAL MOLECULE STUFF
-
-    
     # verify and create temp input
-    if temp_input_dir == None:
+    if temp_input == None:
         raise Exception("Need a valid temp input dir")
     else:
-        temp_input_dir: Path = Path(temp_input_dir).resolve()
-        gen.dir_verify(temp_input_dir, True)
+        temp_input: Path = Path(temp_input).resolve()
+        gen.dir_verify(temp_input, True)
     # go through the jsons
-    for input_json in input_jsons:
-        op_sdf, op_csv = get_op_path(output_dir, input_dir, input_json, flatten)
+    for (json_input, initial_molecule) in input.items():
+        sdf_output, csv_output = get_op_path(output_dir, input_parent, json_input, flatten)
         if not flatten:
-            gen.dir_create(op_sdf.parent)
-        search_manual(hit_target, input_json, op_sdf, 
-            op_csv, temp_input_dir, storage_temp, disable_order)
+            gen.dir_create(sdf_output.parent)
+        initial_molecule: Mol = Chem.MolFromMolFile(str(initial_molecule), removeHs=False)
+        search_manual(json_input, initial_molecule, sdf_output, csv_output, hit_target, temp_input, disable_order)

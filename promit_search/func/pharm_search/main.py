@@ -1,19 +1,22 @@
-from numpy.lib.user_array import temp
+
+"""Takes list of pharmacophores and their seed molecules and runs an
+pharmacophore searches until reaching a certain number or running out. 
+"""
 
 from pathlib import Path
 from loguru import logger
 
-
 from promit_search.io import gen
 from promit_search.io import json
 
-
 from .get_op_path import get_op_path
 from .manual_loop import manual_loop
+from .link_JSON_mole import link_JSON_mole
 
-def main(type: str, input_dir: str | Path, output_dir: str | Path,
+
+def main(type: str, input_JSON_dir: str | Path, input_mole_dir: str | Path, output_dir: str | Path,
          temp_input_dir: str | Path | None = None, hit_target: int = 2000, RMSD_cutoff: float = 2.0,
-         disable_order: list[str] = [], flatten: bool = True, create_dir: bool = True):
+         disable_order: list[str] = [], max_disable: int = 0, flatten: bool = True, create_dir: bool = True):
     """Will take a directory with pharmacophore JSONs, and run an iterative
     pharmacophore search on them. Means it will keep searching until
     reaching 'hit_target' unique molecules.
@@ -28,23 +31,32 @@ def main(type: str, input_dir: str | Path, output_dir: str | Path,
             "local": will run local installation of pharmit. Needs database
             "manual": will require user to manually upload JSONs and
                 download hits from pharmit webserver
-        input_dir: the directory where input pharmacophore JSONS are stored
+        input_JSON_dir: the directory where input pharmacophore JSONS are stored
+        input_mole_dir: directory where the seed molecules for pharmacophores are stored
+            Each seed molecule must have same file name (but .sdf ending) as its
+            respective pharmacophore JSON
         output_dir: the directory where all sdf / cvs will be placed
         temp_input_dir: if manual, this is where JSONs to be uploaded, and 
             downloaded SDFs ae placed
-        hit_target: the number of hits for each JSON to find
+        hit_target (optional): the number of hits for each JSON to find
             If 0 is given, means will give all possible hits. Will complete all iterations.
-        RMSD_cutoff: the maximum RMSD for each, found using common substructure in RDKit.
+            Default: 2000
+        RMSD_cutoff (optional): the maximum RMSD for each, found using common substructure in RDKit.
             In units of angstroms
             If 0 is given, means will give all hits. 
             Default: 2.0
-        disable_order: if a pharmacophore search does not return enough
+        disable_order (optional): if the initial pharmacophore search does not return enough
             molecules, it will start disabling them. This is order it is
             Default: ['hydrophobic', 'pipi', 'h-bond', 'electrostatic']
-        flatten: if the directory structure of input is copied, or if all final
+        max_disable (optional): maximum number of pharmacophores that can be disabled
+            If 0 given, runs searches until only 3 pharmacophores remain 
+            Default: 0.
+        flatten (optional): if the directory structure of input is copied, or if all final
             JSONs are put into root directory
-        create_dir: if the output directory will be created if it does not
+            Default: true
+        create_dir (optional): if the output directory will be created if it does not
             exist
+            Default: true
     """
     # verify basic inputs
     if not type in ["local", "manual"]:
@@ -57,19 +69,14 @@ def main(type: str, input_dir: str | Path, output_dir: str | Path,
         pass # ONCE IMPLEMENTED, CREATE THIS CHECK!!!
     output_dir: Path = Path(output_dir).resolve()
     gen.dir_verify(output_dir, create_dir)
-    # validate input dir / files
-    input_dir: Path = Path(input_dir).resolve()
-    gen.dir_verify(input_dir)
-    valid_dict: dict = {"points":["x","y","z","enabled","name"]}
-    input_jsons: list[Path] = gen.validate_files_rec(input_dir, "json", 
-                                json.validate, {"keys_dict": valid_dict})
+    # validate input directories and link JSON to molecule
+    input_JSON_dir = Path(input_JSON_dir).resolve()
+    input: dict[Path, Path] = link_JSON_mole(input_JSON_dir, input_mole_dir)
     # setup the storage temp
     storage_temp: Path = (output_dir / "temp_storage_l178js801ga").resolve()
     # for each json, run the search
     gen.dir_verify(storage_temp, True)
     if type == "manual":
-        manual_loop(input_jsons, output_dir, temp_input_dir, input_dir,
-            flatten, hit_target, storage_temp, disable_order)
+        manual_loop(input, input_JSON_dir, output_dir, temp_input_dir, flatten, hit_target, disable_order)
     if type == "local":
         pass
-    # clear temps
