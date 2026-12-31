@@ -10,7 +10,7 @@ with warnings.catch_warnings(record=True):
     from rdkit import Chem
     from rdkit.Chem.rdchem import Mol
 
-from .search_lib.iter_pharm import iter_pharm
+from .search_lib.iter_pharm_old import iter_pharm
 from .search_lib.update_hash import update_hash
 from .search_lib.user_input import user_input
 from .search_lib.create_sorted_list import create_sorted_list

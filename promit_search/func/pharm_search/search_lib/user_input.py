@@ -11,7 +11,7 @@ import warnings
 with warnings.catch_warnings(record=True):
     from rdkit import Chem
 
-from .iter_pharm import iter_pharm
+from .iter_pharm_old import iter_pharm
 from .validate_given_sdf import validate_given_sdf
 
 
