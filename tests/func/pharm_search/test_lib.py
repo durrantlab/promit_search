@@ -5,7 +5,10 @@ import pytest
 from pathlib import Path
 import os
 
+from rdkit import Chem
+
 from promit_search.func.pharm_search.search_lib.validate_given_sdf import validate_given_sdf
+from promit_search.func.pharm_search.search_lib.update_hash import update_hash
 
 LOCAL_DIR = Path(os.path.dirname(__file__))
 
@@ -26,3 +29,22 @@ def test_validate_given_sdf1(main_input_dir):
 
 
 
+def test_update_hash(main_input_dir):
+    input_dir: Path = (main_input_dir / "pharm_search").resolve()
+    template_path: Path = (input_dir / "template.sdf").resolve()
+    template_mol = Chem.MolFromMolFile(str(template_path), removeHs=False)
+    
+    # create hash from nothing
+    moles = validate_given_sdf(input_dir / "user_input1")[0]
+    assert(isinstance(moles, Chem.SDMolSupplier))
+    hash = update_hash(dict(), moles, template_mol)
+    assert(len(hash) == 4)
+
+    # add completly unique
+    hash2 = update_hash(hash, moles, template_mol)
+    assert(hash == hash2)
+
+    # add identical
+
+
+    # add some new
