@@ -127,7 +127,7 @@ class iter_pharm:
         # if no 1s can be moved to the right
         # if another 1 can be added
         if one_count < len(enable_list):
-            one_count =+ 1
+            one_count = one_count + 1
             enable_list = [1] * (one_count) + [0] * (len(enable_list)-one_count)
             self.iter_num_type[type] = enable_list
             return False
