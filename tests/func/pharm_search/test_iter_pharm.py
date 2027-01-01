@@ -176,6 +176,11 @@ def test_next_iter2(main_input_dir):
     assert(obj.iter_num_type["Ion"] == [])
     assert(obj.iter_num_type["Aromatic"] == [])
     assert(obj.iter_num_type["Hydrophobic"] == [1,1,1])
+    assert(not obj.next_iter())
+    assert(obj.iter_num_type["Hydrogen"] == [0])
+    assert(obj.iter_num_type["Ion"] == [])
+    assert(obj.iter_num_type["Aromatic"] == [])
+    assert(obj.iter_num_type["Hydrophobic"] == [0,0,0])
 
 def init_1(main_input_dir) -> iter_pharm:
     pharm_json: Path = (main_input_dir / "pharm_search" / "part2_op_1.json").resolve()
