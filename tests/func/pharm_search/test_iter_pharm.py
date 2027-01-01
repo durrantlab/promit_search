@@ -202,6 +202,58 @@ def test_next_iter4(main_input_dir):
     assert(obj.next_iter())
     assert(not obj.next_iter())
 
+def test_create_dict1(main_input_dir):
+    obj: iter_pharm = init_1(main_input_dir)
+    jsn = obj.create_json_dict()
+    assert(jsn == obj.ORIG_JSON)
+    assert(obj.next_iter())
+    jsn2 = obj.create_json_dict()
+    count = 0
+    for point in jsn2["points"]:
+        if point["name"] == "Hydrophobic" and point["enabled"] == "true":
+            count = count+1
+    assert(count==2)
+    assert(obj.next_iter())
+    jsn3 = obj.create_json_dict()
+    count = 0
+    for point in jsn3["points"]:
+        if point["name"] == "Hydrophobic" and point["enabled"] == "true":
+            count = count+1
+    assert(count==2)
+    assert(jsn2 != jsn3)
+    assert(obj.next_iter())
+    assert(obj.next_iter())
+    for point in jsn3["points"]:
+        if point["name"] == "Hydrophobic" and point["enabled"] == "true":
+            count = count+1
+    assert(count==1)
+
+def test_create_dict2(main_input_dir):
+    obj: iter_pharm = init_2(main_input_dir)
+    jsn = obj.create_json_dict()
+    assert(jsn == obj.ORIG_JSON)
+    assert(obj.next_iter())
+    jsn2 = obj.create_json_dict()
+    count = 0
+    for point in jsn2["points"]:
+        if point["name"] == "HydrogenDonor" and point["enabled"] == "true":
+            count = count+1
+    assert(count==0)
+    assert(obj.next_iter())
+    jsn2 = obj.create_json_dict()
+    count = 0
+    for point in jsn2["points"]:
+        if point["name"] == "HydrogenDonor" and point["enabled"] == "true":
+            count = count+1
+    assert(count==1)
+    assert(obj.next_iter())
+    jsn2 = obj.create_json_dict()
+    count = 0
+    for point in jsn2["points"]:
+        if point["name"] == "Hydrophobic" and point["enabled"] == "true":
+            count = count+1
+    assert(count==2)
+
 def init_1(main_input_dir) -> iter_pharm:
     pharm_json: Path = (main_input_dir / "pharm_search" / "part2_op_1.json").resolve()
     op_dir: Path = (LOCAL_DIR / "output" / "iter_pharm").resolve()
