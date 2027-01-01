@@ -164,7 +164,9 @@ class iter_pharm:
         """How many pharmacophores are enabled"""
         total = 0
         for type in self.ORDER_OF_TYPE:
-            [total+1 for m in self.iter_num_type[type] if m==0]
+            for m in self.iter_num_type[type]:
+                if m==0:
+                    total = total+1
         return total 
 
 
