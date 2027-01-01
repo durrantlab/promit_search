@@ -21,25 +21,25 @@ class iter_pharm:
 
     Can then write it to file to be used by pharmit"""
 
-    indexes_of_type: dict[str, list[int]]
+    indexes_of_type: dict[str, list[int]] = {}
     """for each pharm type, lists the index of each instance of the type.
     Order is randomly generated"""
-    ORDER_OF_TYPE: list[str]
+    ORDER_OF_TYPE: list[str] = []
     """lists the order pharmacophore types are disabled in"""
-    iter_num_type: dict[str, list[int]]
+    iter_num_type: dict[str, list[int]] = {}
     """For each type, holds which pharms in index_of_type are enabled (0)
     and disalbed (1). Index in this list --> index in index_of_type"""
     
-    iteration: int 
+    iteration: int  = 0
     """Which iteration it is on. Used for naming"""
-    name: str 
+    name: str = ""
     """name of the molecule"""
 
-    ORIG_JSON: dict
+    ORIG_JSON: dict = {}
     """The original pharmacophore json""" 
-    OUTPUT_DIR: Path
+    OUTPUT_DIR: Path = Path()
     """Where the created pharm JSONs are placed"""
-    SEED: int
+    SEED: int = 0
     """Seed used for random things"""
 
     def __init__(self, pharm_list_file: Path, temp_dir: Path, disable_order: list[str], seed:int):
