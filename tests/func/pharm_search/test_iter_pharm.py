@@ -210,21 +210,21 @@ def test_create_dict1(main_input_dir):
     jsn2 = obj.create_json_dict()
     count = 0
     for point in jsn2["points"]:
-        if point["name"] == "Hydrophobic" and point["enabled"] == "true":
+        if point["name"] == "Hydrophobic" and point["enabled"]:
             count = count+1
     assert(count==2)
     assert(obj.next_iter())
     jsn3 = obj.create_json_dict()
     count = 0
     for point in jsn3["points"]:
-        if point["name"] == "Hydrophobic" and point["enabled"] == "true":
+        if point["name"] == "Hydrophobic" and point["enabled"]:
             count = count+1
     assert(count==2)
     assert(jsn2 != jsn3)
     assert(obj.next_iter())
     assert(obj.next_iter())
     for point in jsn3["points"]:
-        if point["name"] == "Hydrophobic" and point["enabled"] == "true":
+        if point["name"] == "Hydrophobic" and point["enabled"]:
             count = count+1
     assert(count==1)
 
@@ -236,21 +236,21 @@ def test_create_dict2(main_input_dir):
     jsn2 = obj.create_json_dict()
     count = 0
     for point in jsn2["points"]:
-        if point["name"] == "HydrogenDonor" and point["enabled"] == "true":
+        if point["name"] == "HydrogenDonor" and point["enabled"]:
             count = count+1
     assert(count==0)
     assert(obj.next_iter())
     jsn2 = obj.create_json_dict()
     count = 0
     for point in jsn2["points"]:
-        if point["name"] == "HydrogenDonor" and point["enabled"] == "true":
+        if point["name"] == "HydrogenDonor" and point["enabled"]:
             count = count+1
     assert(count==1)
     assert(obj.next_iter())
     jsn2 = obj.create_json_dict()
     count = 0
     for point in jsn2["points"]:
-        if point["name"] == "Hydrophobic" and point["enabled"] == "true":
+        if point["name"] == "Hydrophobic" and point["enabled"]:
             count = count+1
     assert(count==2)
 
