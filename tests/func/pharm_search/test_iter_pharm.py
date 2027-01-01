@@ -184,12 +184,15 @@ def test_next_iter2(main_input_dir):
 
 def test_next_iter3(main_input_dir):
     obj: iter_pharm = init_3(main_input_dir)
+    print(obj.enabled_count())
     assert(obj.next_iter())
+    print(obj.enabled_count())
     assert(obj.iter_num_type["Hydrophobic"] == [1,0,0])
     assert(obj.next_iter())
     assert(obj.iter_num_type["Hydrophobic"] == [0,1,0])
     assert(obj.next_iter())
     assert(obj.iter_num_type["Hydrophobic"] == [0,0,1])
+    print(obj.enabled_count())
     assert(not obj.next_iter())
 
 def test_next_iter4(main_input_dir):
