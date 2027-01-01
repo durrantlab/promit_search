@@ -68,7 +68,7 @@ class iter_pharm:
             random.shuffle(self.indexes_of_type[type])
         # create initial iter_num_type
         for type in self.ORDER_OF_TYPE:
-            self.iter_num_type[type] = [0]*len(self.indexes_of_type[pharm.name])
+            self.iter_num_type[type] = [0]*len(self.indexes_of_type[type])
         # initialize naming 
         self.iteration = 0 
         self.name = pharm_list_file.stem
