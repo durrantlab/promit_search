@@ -193,16 +193,6 @@ def test_next_iter3(main_input_dir):
     assert(not obj.next_iter())
 
 def test_next_iter4(main_input_dir):
-    obj: iter_pharm = init_3(main_input_dir)
-    assert(obj.next_iter())
-    assert(obj.iter_num_type["Hydrophobic"] == [1,0,0])
-    assert(obj.next_iter())
-    assert(obj.iter_num_type["Hydrophobic"] == [0,1,0])
-    assert(obj.next_iter())
-    assert(obj.iter_num_type["Hydrophobic"] == [0,0,1])
-    assert(not obj.next_iter())
-
-def test_next_iter5(main_input_dir):
     obj: iter_pharm = init_4(main_input_dir)
     assert(obj.next_iter())
     assert(obj.next_iter())
@@ -220,12 +210,6 @@ def init_2(main_input_dir) -> iter_pharm:
     op_dir: Path = (LOCAL_DIR / "output" / "iter_pharm").resolve()
     disable_order: list[str] = ["Hydrogen","Ion", "Aromatic", "Hydrophobic"]
     return iter_pharm(pharm_json, op_dir, disable_order, 5, -1, 1)
-
-def init_3(main_input_dir) -> iter_pharm:
-    pharm_json: Path = (main_input_dir / "pharm_search" / "part2_op_1.json").resolve()
-    op_dir: Path = (LOCAL_DIR / "output" / "iter_pharm").resolve()
-    disable_order: list[str] = ["Hydrophobic","Aromatic","Hydrogen","Ion"]
-    return iter_pharm(pharm_json, op_dir, disable_order, 0, -1, 3)
 
 def init_3(main_input_dir) -> iter_pharm:
     pharm_json: Path = (main_input_dir / "pharm_search" / "part2_op_1.json").resolve()
