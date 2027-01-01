@@ -90,8 +90,13 @@ def test_next_iter(main_input_dir):
     assert(obj.iter_num_type["Ion"] == [])
     assert(obj.next_iter())
     assert(obj.iter_num_type["Hydrophobic"] == [0,0,0])
-    assert(obj.iter_num_type["Hydrogen"] == [1,0])
-    assert(obj.iter_num_type["Aromatic"] == [0])
+    assert(obj.iter_num_type["Aromatic"] == [1])
+    assert(obj.iter_num_type["Hydrogen"] == [0,0])
+    assert(obj.iter_num_type["Ion"] == [])
+    assert(obj.next_iter())
+    assert(obj.iter_num_type["Hydrophobic"] == [1,0,0])
+    assert(obj.iter_num_type["Aromatic"] == [1])
+    assert(obj.iter_num_type["Hydrogen"] == [0,0])
     assert(obj.iter_num_type["Ion"] == [])
 
 def init_1(main_input_dir) -> iter_pharm:
