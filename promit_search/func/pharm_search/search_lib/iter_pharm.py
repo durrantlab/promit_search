@@ -41,8 +41,13 @@ class iter_pharm:
     """Where the created pharm JSONs are placed"""
     SEED: int = 0
     """Seed used for random things"""
+    MAX_DISABLE: int = -1
+    """Maximum number of pharmacophores that can be disabled""" 
+    MIN_ENABLE: int = 1
+    """Minimum number of pharmacophores that can be enabled"""
 
-    def __init__(self, pharm_list_file: Path, temp_dir: Path, disable_order: list[str], seed:int):
+    def __init__(self, pharm_list_file: Path, temp_dir: Path, disable_order: list[str], seed:int,
+        max_disable: int, min_enable: int):
         """Takes in parameters for iteratively creating 
         pharmit inputs, and stores them. Initilizes all instance vars.
 
@@ -56,6 +61,8 @@ class iter_pharm:
             self.ORIG_JSON = json.loads(f.read())
         self.OUTPUT_DIR = temp_dir 
         self.ORDER_OF_TYPE = disable_order
+        self.MAX_DISABLE = max_disable
+        self.MIN_ENABLE = min_enable
         # generate random list of indexes for each type
         for type in self.ORDER_OF_TYPE:
             self.indexes_of_type[type] = []
@@ -93,7 +100,7 @@ class iter_pharm:
             reset = self.increase_type(type)
             # if did not reach max break
             if not reset:
-                return True
+                return self.check_enable_disable_counts()
         # if reset all of them, no iterations remain
         return False
     
@@ -135,6 +142,31 @@ class iter_pharm:
         else:
             self.iter_num_type[type] = [0] * (len(enable_list))
             return True
+    
+    def check_enable_disable_counts(self) -> bool:
+        """CHecks if the amount of enabled / disabled pharms
+        is valid"""
+        if self.disabled_count() > self.MAX_DISABLE and self.MAX_DISABLE != -1:
+            return False 
+        if self.enabled_count() < self.MIN_ENABLE:
+            return False
+        return True
+
+    def disabled_count(self) -> int:
+        """How many pharmacophores are disabled (from max)
+        """
+        total = 0
+        for type in self.ORDER_OF_TYPE:
+            total = total + sum(self.iter_num_type[type])
+        return total 
+    
+    def enabled_count(self) -> int:
+        """How many pharmacophores are enabled"""
+        total = 0
+        for type in self.ORDER_OF_TYPE:
+            [total+1 for m in self.iter_num_type[type] if m==0]
+        return total 
+
 
     def print_curr_json(self) -> Path:
         """For the current iteration, will print JSON to the
