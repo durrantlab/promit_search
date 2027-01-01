@@ -42,31 +42,31 @@ def test_update_hash(main_input_dir):
     # create hash from nothing
     moles = validate_given_sdf(input_dir / "user_input1")[0]
     assert(isinstance(moles, Chem.SDMolSupplier))
-    hash = update_hash(dict(), moles, template_mol)
+    hash = update_hash(dict(), moles, template_mol, 2)
     assert(len(hash) == 4)
 
     # add identical
-    hash2 = update_hash(hash, moles, template_mol)
+    hash2 = update_hash(hash, moles, template_mol, 2)
     assert(hash == hash2)
 
     # add completly new
     moles = validate_given_sdf(input_dir / "user_input5")[0]
     assert(isinstance(moles, Chem.SDMolSupplier))
-    hash = update_hash(dict(), moles, template_mol)
+    hash = update_hash(dict(), moles, template_mol, 2)
     assert(len(hash) == 3)
     moles = validate_given_sdf(input_dir / "user_input6")[0]
     assert(isinstance(moles, Chem.SDMolSupplier))
-    hash = update_hash(hash, moles, template_mol)
+    hash = update_hash(hash, moles, template_mol, 2)
     assert(len(hash) == 4)
 
     # add some new
     moles = validate_given_sdf(input_dir / "user_input5")[0]
     assert(isinstance(moles, Chem.SDMolSupplier))
-    hash2 = update_hash(dict(), moles, template_mol)
+    hash2 = update_hash(dict(), moles, template_mol, 2)
     assert(len(hash2) == 3)
     moles = validate_given_sdf(input_dir / "user_input7")[0]
     assert(isinstance(moles, Chem.SDMolSupplier))
-    hash2 = update_hash(hash2, moles, template_mol)
+    hash2 = update_hash(hash2, moles, template_mol, 2)
     assert(len(hash2) == 4)
     assert(hash.keys() == hash2.keys())
 
@@ -80,7 +80,7 @@ def test_create_sorted_list(main_input_dir):
     template_mol = Chem.MolFromMolFile(str(template_path), removeHs=False)
     moles = validate_given_sdf(input_dir / "user_input1")[0]
     assert(isinstance(moles, Chem.SDMolSupplier))
-    hash = update_hash(dict(), moles, template_mol)
+    hash = update_hash(dict(), moles, template_mol, 2)
     sort_list = create_sorted_list(hash, csv_file)
    
     # check that it is actually in order
@@ -105,7 +105,7 @@ def test_sorted_sdf(main_input_dir):
     template_mol = Chem.MolFromMolFile(str(template_path), removeHs=False)
     moles = validate_given_sdf(input_dir / "user_input1")[0]
     assert(isinstance(moles, Chem.SDMolSupplier))
-    hash = update_hash(dict(), moles, template_mol)
+    hash = update_hash(dict(), moles, template_mol, 2)
     sort_list = create_sorted_list(hash, csv_file)
     create_sorted_sdf(sort_list, sdf_file)
     

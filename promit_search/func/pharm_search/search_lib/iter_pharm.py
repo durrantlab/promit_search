@@ -3,6 +3,16 @@ from copy import copy, deepcopy
 import json
 import random
 
+NAME_DICT: dict[str, str] = {
+    "Hydrophobic": "Hydrophobic",
+    "HydrogenDonor": "Hydrogen",
+    "HydrogenAcceptor": "Hydrogen",
+    "Aromatic": "Aromatic",
+    "PositiveIon": "Ion",
+    "NegativeIon": "Ion",
+
+}
+
 class iter_pharm:
     """Will take in a list of pharmacophores, and allow for
     iteration through different combinations of disabled
@@ -47,12 +57,12 @@ class iter_pharm:
         self.OUTPUT_DIR = temp_dir 
         self.ORDER_OF_TYPE = disable_order
         # generate random list of indexes for each type
+        for type in self.ORDER_OF_TYPE:
+            self.indexes_of_type[type] = []
         for p_index, pharm in enumerate(self.ORIG_JSON["points"]):
+            name: str = NAME_DICT[pharm["name"]]
             if pharm["enabled"]:
-                if not pharm["name"] in self.indexes_of_type.keys():
-                    self.indexes_of_type[pharm.name] = [p_index]
-                else:
-                    self.indexes_of_type[pharm.name].append(p_index)
+                self.indexes_of_type[name].append(p_index)
         random.seed(seed)
         for type in self.indexes_of_type.keys():
             random.shuffle(self.indexes_of_type[type])
@@ -76,6 +86,9 @@ class iter_pharm:
         """
         # go through each type. Lowest --> highest priority
         for type in self.ORDER_OF_TYPE:
+            # if type is present
+            if len(self.iter_num_type[type]) == 0:
+                continue
             # add to this priority
             reset = self.increase_type(type)
             # if did not reach max break

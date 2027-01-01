@@ -1,0 +1,37 @@
+
+""" Status: working on it """
+
+import pytest
+from pathlib import Path
+import os
+import json
+
+from promit_search.func.pharm_search.search_lib.iter_pharm import iter_pharm
+
+LOCAL_DIR = Path(os.path.dirname(__file__))
+
+def test_initilization(main_input_dir):
+    obj: iter_pharm = init_1(main_input_dir)
+    # check JSON stored is same
+    pharm_json: Path = (main_input_dir / "pharm_search" / "part2_op_1.json").resolve()
+    with open(pharm_json, "r", encoding="utf-8") as f:
+        assert(obj.ORIG_JSON == json.loads(f.read()))
+    # check that list of indexes for each pharm type is accurate
+    assert(len(obj.indexes_of_type) == 4)
+    assert(len(obj.indexes_of_type["Hydrophobic"]) == 3)
+    assert(len(obj.indexes_of_type["Hydrogen"]) == 2)
+    assert(len(obj.indexes_of_type["Aromatic"]) == 1)
+    assert(len(obj.indexes_of_type["Ion"]) == 0)
+    # check the iteration type is set up
+    assert(len(obj.iter_num_type) == 4)
+    assert(len(obj.iter_num_type["Hydrophobic"]) == 3)
+    assert(len(obj.iter_num_type["Hydrogen"]) == 2)
+    assert(len(obj.iter_num_type["Aromatic"]) == 1)
+    assert(len(obj.iter_num_type["Ion"]) == 0)
+
+
+def init_1(main_input_dir) -> iter_pharm:
+    pharm_json: Path = (main_input_dir / "pharm_search" / "part2_op_1.json").resolve()
+    op_dir: Path = (LOCAL_DIR / "output" / "iter_pharm").resolve()
+    disable_order: list[str] = ["Hydrophobic","Aromatic","Hydrogen","Ion"]
+    return iter_pharm(pharm_json, op_dir, disable_order, 0)
