@@ -16,9 +16,14 @@ class iter_pharm:
     Order is randomly generated"""
     ORDER_OF_TYPE: list[str]
     """lists the order pharmacophore types are disabled in"""
-    iter_num_type: dict[str, int]
-    """For each type, holds the current iteration.
-    Iteration refers to which / how many pharms of that type are disabled"""
+    iter_num_type: dict[str, list[int]]
+    """For each type, holds which pharms in index_of_type are enabled (0)
+    and disalbed (1). Index in this list --> index in index_of_type"""
+    
+    iteration: int 
+    """Which iteration it is on. Used for naming"""
+    name: str 
+    """name of the molecule"""
 
     ORIG_JSON: dict
     """The original pharmacophore json""" 
@@ -53,9 +58,12 @@ class iter_pharm:
             random.shuffle(self.indexes_of_type[type])
         # create initial iter_num_type
         for type in self.ORDER_OF_TYPE:
-            self.iter_num_type[type] = 0
+            self.iter_num_type[type] = [0]*len(self.indexes_of_type[pharm.name])
+        # initialize naming 
+        self.iteration = 0 
+        self.name = pharm_list_file.stem
     
-    def increase_iter(self) -> bool:
+    def next_iter(self) -> bool:
         """Will go to next stage of iteration.
 
         This means it will add 1 to lowest priority type.
@@ -69,37 +77,81 @@ class iter_pharm:
         # go through each type. Lowest --> highest priority
         for type in self.ORDER_OF_TYPE:
             # add to this priority
-            self.iter_num_type[type] += 1
-            max_num = self.max_num_for_type(type)
-            # if reached max, reset and go to next. Else stop.
-            if self.iter_num_type[type] >= max_num:
-                self.iter_num_type[type] = 0
-            else:
-                break 
-        # check if this is valid iteration
-        for type in self.ORDER_OF_TYPE:
-            if self.iter_num_type[type] != 0:
+            reset = self.increase_type(type)
+            # if did not reach max break
+            if not reset:
                 return True
+        # if reset all of them, no iterations remain
         return False
     
-    def convert_nums_to_json(self) -> dict:
-        """Will take the current iteration and convert it
-        into a dictionary JSON to upload to pharmit
+    def increase_type(self, type: str) -> bool:
+        """Will take the type and increase its enable/disable list
+        to next iteration. Also returns if all possible iterations
+        have been completed. If all have been completed, resets to initial
+        state.
+
+        Args:
+            enable_list: list of 0s,1s that refer to which pharmacophores
+                are enabled and disabled
 
         Returns:
-            JSON dictionary that has pharmacophores enabled / 
-            disabled based on current interation's nums
+            If the list was reset or not.
         """
-        # create list of pharms to distable
-        disable_pharms: list[int] = []
-        # go through each type
-        for type in self.ORDER_OF_TYPE:
-            num = self.iter_num_type[type]
-            max_num = self.max_num_for_type(type)
-            # covert num to indexes
+        # go through each index
+        one_count = 0
+        enable_list = self.iter_num_type[type]
+        for index in range(len(enable_list)-1,-1,-1):
+            # when it finds a one
+            if enable_list[index] == 1:
+                one_count = 1 + one_count
+                # if it can move to right, do it
+                new_index = index+1
+                if not new_index == len(enable_list) and enable_list[new_index] == 0:
+                    enable_list[index] = 0
+                    enable_list[new_index] = 1
+                    self.iter_num_type[type] = enable_list
+                    return False
+        # if no 1s can be moved to the right
+        # if another 1 can be added
+        if one_count < len(enable_list):
+            one_count =+ 1
+            enable_list = [1] * (one_count) + [0] * (len(enable_list)-one_count)
+            self.iter_num_type[type] = enable_list
+            return False
+        # if another 1 can not be added
+        else:
+            self.iter_num_type[type] = [0] * (len(enable_list))
+            return True
 
-    def num_to_indexes(self, num: int, max_num: int) -> list[int]:
-        # 
-    
+    def print_curr_json(self) -> Path:
+        """For the current iteration, will print JSON to the
+        specified directory. Name is based on iteration.
+
+        Returns:
+            the path to the JSON created
+        """
+        # create JSON based on iteration lists
+        json_dict: dict = self.create_json_dict()
+        # create file name
+        json_path: Path = (self.OUTPUT_DIR / "{}_{}.json".format(self.name, self.iteration))
+        # print file
+        with open(json_path, "w") as f:
+            f.write(json.dumps(json_dict))
+        return json_path
+
+    def create_json_dict(self) -> dict:
+        """Will create a JSON dict for the current iteration
+
+        Returns:
+            A dict version of the current iteration's JSON
+        """
+        temp_dict: dict = deepcopy(self.ORIG_JSON)
+        for type in self.ORDER_OF_TYPE:
+            for index, disable in enumerate(self.iter_num_type[type]):
+                if disable == 1:
+                    temp_dict["points"][index]["enabled"] = False
+        return temp_dict
+
+
     def max_num_for_type(self, type: str) -> int:
         return 2**len(self.indexes_of_type[type])

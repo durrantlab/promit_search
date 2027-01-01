@@ -10,7 +10,7 @@ with warnings.catch_warnings(record=True):
     from rdkit import Chem
     from rdkit.Chem.rdchem import Mol
 
-from .search_lib.iter_pharm_old import iter_pharm
+from .search_lib.iter_pharm import iter_pharm
 from .search_lib.update_hash import update_hash
 from .search_lib.user_input import user_input
 from .search_lib.create_sorted_list import create_sorted_list
@@ -18,7 +18,8 @@ from .search_lib.create_sorted_sdf import create_sorted_sdf
 
 
 def search_manual(json_input: Path, initial_molecule: Chem.Mol, sdf_output: Path, 
-    csv_output: Path, hit_target: int, temp_input: Path, rmsd_cutoff: float, disable_order: list[str]):
+    csv_output: Path, hit_target: int, temp_input: Path, rmsd_cutoff: float, disable_order: list[str],
+    seed: int):
     """Takes in a pharmacophore JSON and the initial molecule. Gets user to run
     website-searches for a variety of different pharmacophores until hit_target reached or then
     cancel.
@@ -38,17 +39,19 @@ def search_manual(json_input: Path, initial_molecule: Chem.Mol, sdf_output: Path
             Calculated via common substructure
         disable_order: order pharamcophore types are disabled in
             Default: ['hydrophobic', 'pipi', 'h-bond', 'electrostatic']
+        seed: seed used for determining order of pharm disabling
     """
     # create iter pharm object
-    pharm_obj: iter_pharm = iter_pharm(json_input, temp_input)
+    pharm_obj: iter_pharm = iter_pharm(json_input, temp_input, disable_order, seed)
     # create HashMap, mole_name --> RDKit
     mole_hash: dict[str, Chem.Mol] = {}
     # Loop until hit target reached
-    while len(mole_hash) < hit_target or hit_target == 0:
+    valid_iter = True
+    while (len(mole_hash) < hit_target or hit_target == 0) and valid_iter:
         # create pharmacohore JSON
-        curr_json: Path = pharm_obj.write_curr_json()
+        curr_json: Path = pharm_obj.print_curr_json()
         # get user to upload, validate, and return results of the search
-        (sdfs, sdf_path) = user_input(pharm_obj.dis_list_to_str(), curr_json, temp_input)
+        (sdfs, sdf_path) = user_input(curr_json.stem, curr_json, temp_input)
         if sdfs == None:
             break
         # update hash with new molecules
@@ -56,6 +59,8 @@ def search_manual(json_input: Path, initial_molecule: Chem.Mol, sdf_output: Path
         # delete JSON and SDF
         curr_json.unlink()
         sdf_path.unlink()
+        # next iteration
+        valid_iter = pharm_obj.next_iter()
     # create sorted list and the csv
     sorted_mol_list: list[Mol] = create_sorted_list(mole_hash, csv_output)
     # create concat SDF in RMSD order
