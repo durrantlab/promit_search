@@ -259,6 +259,25 @@ def test_create_dict2(main_input_dir):
             count = count+1
     assert(count==2)
 
+def test_print_curr_json(main_input_dir):
+    obj: iter_pharm = init_2(main_input_dir)
+    # test no edits is the same
+    pharm_json = (main_input_dir / "pharm_search" / "part2_op_2.json").resolve()
+    op_json = obj.print_curr_json()
+    with open(pharm_json, "r", encoding="utf-8") as f:
+        with open(op_json, "r") as f2:
+            assert(json.loads(f2.read()) == json.loads(f.read()))
+    # test iter 2 is good
+    obj.next_iter()
+    op_json = obj.print_curr_json()
+    with open(op_json, "r") as f2:
+        jsn = json.loads(f.read())
+    count = 0
+    for point in jsn["points"]:
+        if point["name"] == "Hydrogen" and point["enabled"]:
+            count = count+1
+    assert(count==0)
+
 def init_1(main_input_dir) -> iter_pharm:
     pharm_json: Path = (main_input_dir / "pharm_search" / "part2_op_1.json").resolve()
     op_dir: Path = (LOCAL_DIR / "output" / "iter_pharm").resolve()

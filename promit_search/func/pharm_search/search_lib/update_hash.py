@@ -2,7 +2,6 @@
 """Takes in a list of rdkit molecules, and for new ones, adds them to
 molecule hashmap.
 """
-from numpy.matlib import float128
 
 from loguru import logger
 from pathlib import Path
