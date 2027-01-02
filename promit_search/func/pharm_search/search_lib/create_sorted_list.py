@@ -27,10 +27,10 @@ def create_sorted_list(mole_hash: dict[str, Chem.Mol], csv_file: Path) -> list[C
     sorted_list: list[Chem.Mol] = sorted(list(mole_hash.values()), key=lambda x: float(x.GetProp("rmsd")))
     # create csv
     with open(csv_file, "w") as f:
-        f.write("name,rsmd")
-        for mole in sorted_list:
+        f.write("index,name,rsmd")
+        for (index, mole) in enumerate(sorted_list):
             name = mole.GetProp("_Name").strip()
             rmsd = mole.GetProp("rmsd")
-            f.write("\n{},{}".format(name,rmsd))
+            f.write("\n{},{},{}".format(index+1,name,rmsd))
     logger.info("Wrote molecules to csv: {}".format(csv_file.name))
     return sorted_list
