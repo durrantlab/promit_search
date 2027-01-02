@@ -196,7 +196,9 @@ class iter_pharm:
         for type in self.ORDER_OF_TYPE:
             for index, disable in enumerate(self.iter_num_type[type]):
                 if disable == 1:
-                    temp_dict["points"][index]["enabled"] = False
+                    # get pharmacophores true inedx
+                    pharm_index = self.indexes_of_type[type][index]
+                    temp_dict["points"][pharm_index]["enabled"] = False
         return temp_dict
 
 
