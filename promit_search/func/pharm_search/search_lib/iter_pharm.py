@@ -113,6 +113,7 @@ class iter_pharm:
                     self.iter_num_type[type] = [0 for m in self.iter_num_type[type]]
                 # if enough pharamcophores, cont as normal
                 else:
+                    self.iteration = self.iteration+1
                     return True
         # if reset all of them, no iterations remain
         return False
