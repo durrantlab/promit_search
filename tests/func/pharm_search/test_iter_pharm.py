@@ -204,6 +204,8 @@ def test_next_iter4(main_input_dir):
     assert(obj.next_iter())
     assert(obj.next_iter())
     assert(obj.next_iter())
+    print(obj.indexes_of_type)
+    print(obj.iter_num_type)
     assert(not obj.next_iter())
 
 def test_create_dict1(main_input_dir):
