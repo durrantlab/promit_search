@@ -224,9 +224,12 @@ def test_create_dict1(main_input_dir):
     assert(jsn2 != jsn3)
     assert(obj.next_iter())
     assert(obj.next_iter())
+    count = 0
     for point in jsn3["points"]:
         if point["name"] == "Hydrophobic" and point["enabled"]:
             count = count+1
+    print(obj.indexes_of_type)
+    print(obj.iter_num_type)
     assert(count==1)
 
 def test_create_dict2(main_input_dir):
