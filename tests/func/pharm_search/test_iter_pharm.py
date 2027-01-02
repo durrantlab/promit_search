@@ -303,7 +303,7 @@ def init_3(main_input_dir) -> iter_pharm:
     return iter_pharm(pharm_json, op_dir, disable_order, 0, -1, 5)
 
 def init_4(main_input_dir) -> iter_pharm:
-    pharm_json: Path = (main_input_dir / "pharm_search" / "part2_op_1.json").resolve()
+    pharm_json: Path = (main_input_dir / "pharm_search" / "part2_op_2.json").resolve()
     op_dir: Path = (LOCAL_DIR / "output" / "iter_pharm").resolve()
     disable_order: list[str] = ["Hydrophobic","Aromatic","Hydrogen","Ion"]
     return iter_pharm(pharm_json, op_dir, disable_order, 0, 1, 1)
