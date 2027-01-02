@@ -18,7 +18,8 @@ from .get_op_path import get_op_path
 from .search_manual import search_manual
 
 def manual_loop(input: dict[Path, Path], input_parent: Path, output_dir: Path, temp_input: str | Path | None, 
-    flatten: bool, hit_target: int, rmsd_cutoff: float, disable_order: list) -> None:
+    flatten: bool, hit_target: int, rmsd_cutoff: float, disable_order: list, seed: int, 
+    max_disable: int, min_enable: int) -> None:
     """Will take a list of pharmacophore JSONS and their respective molecules, and run
     a manual search on all of them
 
@@ -37,6 +38,9 @@ def manual_loop(input: dict[Path, Path], input_parent: Path, output_dir: Path, t
         rmsd_cutoff: largest allowed RMSD for a found molecule
         disable_order: order pharamcophore types are disabled in
             Default: ['hydrophobic', 'pipi', 'h-bond', 'electrostatic']
+        seed: seed used for determining order of pharm disabling
+        max_disable: the maximum number of pharmacophores to disable
+        min_enable: the minimum number of pharmacophores to be enabled
 
     Raises:
         Exception: If there is no valid temp input directory given
@@ -53,4 +57,4 @@ def manual_loop(input: dict[Path, Path], input_parent: Path, output_dir: Path, t
         if not flatten:
             gen.dir_create(sdf_output.parent)
         initial_molecule: Mol = Chem.MolFromMolFile(str(initial_molecule), removeHs=False)
-        search_manual(json_input, initial_molecule, sdf_output, csv_output, hit_target, temp_input, rmsd_cutoff, disable_order)
+        search_manual(json_input, initial_molecule, sdf_output, csv_output, hit_target, temp_input, rmsd_cutoff, disable_order, seed, max_disable, min_enable)

@@ -19,7 +19,7 @@ from .search_lib.create_sorted_sdf import create_sorted_sdf
 
 def search_manual(json_input: Path, initial_molecule: Chem.Mol, sdf_output: Path, 
     csv_output: Path, hit_target: int, temp_input: Path, rmsd_cutoff: float, disable_order: list[str],
-    seed: int):
+    seed: int, max_disable: int, min_enable: int):
     """Takes in a pharmacophore JSON and the initial molecule. Gets user to run
     website-searches for a variety of different pharmacophores until hit_target reached or then
     cancel.
@@ -40,9 +40,11 @@ def search_manual(json_input: Path, initial_molecule: Chem.Mol, sdf_output: Path
         disable_order: order pharamcophore types are disabled in
             Default: ['hydrophobic', 'pipi', 'h-bond', 'electrostatic']
         seed: seed used for determining order of pharm disabling
+        max_disable: the maximum number of pharmacophores to disable
+        min_enable: the minimum number of pharmacophores to be enabled
     """
     # create iter pharm object
-    pharm_obj: iter_pharm = iter_pharm(json_input, temp_input, disable_order, seed)
+    pharm_obj: iter_pharm = iter_pharm(json_input, temp_input, disable_order, seed, max_disable, min_enable)
     # create HashMap, mole_name --> RDKit
     mole_hash: dict[str, Chem.Mol] = {}
     # Loop until hit target reached

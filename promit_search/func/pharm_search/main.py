@@ -16,7 +16,8 @@ from .link_JSON_mole import link_JSON_mole
 
 def main(type: str, input_JSON_dir: str | Path, input_mole_dir: str | Path, output_dir: str | Path,
          temp_input_dir: str | Path | None = None, hit_target: int = 2000, rmsd_cutoff: float = 2.0,
-         disable_order: list[str] = [], max_disable: int = 0, flatten: bool = True, create_dir: bool = True):
+         disable_order: list[str] = [], max_disable: int = -1, min_enable: int = 3, flatten: bool = True, 
+         create_dir: bool = True):
     """Will take a directory with pharmacophore JSONs, and run an iterative
     pharmacophore search on them. Means it will keep searching until
     reaching 'hit_target' unique molecules.
@@ -49,8 +50,10 @@ def main(type: str, input_JSON_dir: str | Path, input_mole_dir: str | Path, outp
             molecules, it will start disabling them. This is order it is
             Default: ['hydrophobic', 'pipi', 'h-bond', 'electrostatic']
         max_disable (optional): maximum number of pharmacophores that can be disabled
-            If 0 given, runs searches until only 3 pharmacophores remain 
-            Default: 0.
+            -1 means any number can be disabled
+            Default: -1.
+        min_enable (optional): the minimum number of pharmacophores to be enabled
+            Default: 3
         flatten (optional): if the directory structure of input is copied, or if all final
             JSONs are put into root directory
             Default: true
@@ -77,6 +80,7 @@ def main(type: str, input_JSON_dir: str | Path, input_mole_dir: str | Path, outp
     # for each json, run the search
     gen.dir_verify(storage_temp, True)
     if type == "manual":
-        manual_loop(input, input_JSON_dir, output_dir, temp_input_dir, flatten, hit_target, rmsd_cutoff, disable_order)
+        manual_loop(input, input_JSON_dir, output_dir, temp_input_dir, flatten, hit_target, 
+            rmsd_cutoff, disable_order, seed, max_disable, min_enable)
     if type == "local":
         pass

@@ -271,7 +271,7 @@ def test_print_curr_json(main_input_dir):
     obj.next_iter()
     op_json = obj.print_curr_json()
     with open(op_json, "r") as f2:
-        jsn = json.loads(f.read())
+        jsn = json.loads(f2.read())
     count = 0
     for point in jsn["points"]:
         if point["name"] == "Hydrogen" and point["enabled"]:
