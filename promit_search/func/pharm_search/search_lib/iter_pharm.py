@@ -45,9 +45,11 @@ class iter_pharm:
     """Maximum number of pharmacophores that can be disabled""" 
     MIN_ENABLE: int = 1
     """Minimum number of pharmacophores that can be enabled"""
+    HIT_TARGET: int = 0
+    """Max number of molecules for 1 search to return"""
 
     def __init__(self, pharm_list_file: Path, temp_dir: Path, disable_order: list[str], seed:int,
-        max_disable: int, min_enable: int):
+        max_disable: int, min_enable: int, hit_target: int):
         """Takes in parameters for iteratively creating 
         pharmit inputs, and stores them. Initilizes all instance vars.
 
@@ -63,6 +65,7 @@ class iter_pharm:
         self.ORDER_OF_TYPE = disable_order
         self.MAX_DISABLE = max_disable
         self.MIN_ENABLE = min_enable
+        self.HIT_TARGET = hit_target
         # generate random list of indexes for each type
         for type in self.ORDER_OF_TYPE:
             self.indexes_of_type[type] = []
@@ -89,7 +92,7 @@ class iter_pharm:
         If all are reset back to 0, all possibilities have been tested
 
         If too many pharmacophores are disabled / not enough enabled, 
-        will reset cycle to 0 and add 1 to next. This is so all
+        will reset current type to 0 and add 1 to next. This is so all
         combinations of pharmacophores enabled / disable (while
         meeting number constraints) are checked.
 
@@ -209,6 +212,35 @@ class iter_pharm:
                     # get pharmacophores true inedx
                     pharm_index = self.indexes_of_type[type][index]
                     temp_dict["points"][pharm_index]["enabled"] = False
+    
+        temp = {
+            "ShapeModeSelect": "filter",
+            "inselect": "none",
+            "intolerance": 1,
+            "inshapestyle": "inshapestyle-solid",
+            "exselect": "none",
+            "extolerance": 1,
+            "exshapestyle": "exshapestyle-solid",
+            "minMolWeight": "",
+            "minrotbonds": "",
+            "maxrotbonds": "",
+            "minlogp": "",
+            "maxlogp": "",
+            "minpsa": "",
+            "maxpsa": "",
+            "minaromatics": "",
+            "maxaromatics": "",
+            "minhba": "",
+            "maxhba": "",
+            "minhbd": "",
+            "maxhbd": "",
+            "max-hits": self.HIT_TARGET,
+            "maxMolWeight": 750,
+            "subset": "molport",
+            "max-orient": 1,
+            "reduceConfs": 1
+        }
+        temp_dict.update(temp)
         return temp_dict
 
 

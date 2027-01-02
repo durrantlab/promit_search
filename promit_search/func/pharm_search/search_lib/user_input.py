@@ -15,7 +15,7 @@ from .validate_given_sdf import validate_given_sdf
 
 
 
-def user_input(iter_name: str, json_input: Path, temp_folder: Path,
+def user_input(json_input: Path, temp_folder: Path,
     ) -> tuple[Chem.SDMolSupplier | None, Path]:
     """Once a JSON has been given to user, will wait for them to upload to pharmit
     and download the result. If valid, returns the molecules inside. Else, asks again.
@@ -23,7 +23,6 @@ def user_input(iter_name: str, json_input: Path, temp_folder: Path,
     User can also break from this loop by typing "ESC"
 
     Args:
-        iter_name: the name of the current iteration
         json_input: which JSON should be uploaded
         temp_folder: where final SDF should be placed
 
@@ -33,9 +32,9 @@ def user_input(iter_name: str, json_input: Path, temp_folder: Path,
     """
    
     while True:
-        mess: str = "Search #{} for {} put into {}. \
-            Upload to pharmit server, search, and put hits into same folder. Then \
-            Click enter here.".format(iter_name, json_input.name, temp_folder)
+        mess: str = "Search {} put into {}. \
+Upload to pharmit server, search, and put hits into same folder. Then \
+Click enter here.".format(json_input.name, temp_folder)
         print(mess)
         ret: str = input()
         # if return is escape, break

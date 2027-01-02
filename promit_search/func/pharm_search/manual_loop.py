@@ -52,7 +52,7 @@ def manual_loop(input: dict[Path, Path], input_parent: Path, output_dir: Path, t
         temp_input: Path = Path(temp_input).resolve()
         gen.dir_verify(temp_input, True)
     # go through the jsons
-    for (json_input, initial_molecule) in input.items():
+    for (initial_molecule, json_input) in input.items():
         sdf_output, csv_output = get_op_path(output_dir, input_parent, json_input, flatten)
         if not flatten:
             gen.dir_create(sdf_output.parent)

@@ -8,9 +8,8 @@ from loguru import logger
 with warnings.catch_warnings(record=True):
     from rdkit import Chem
 
-warnings.filterwarnings("ignore", category=DeprecationWarning)
-warnings.filterwarnings("ignore", category=UserWarning)
-
+from rdkit import rdBase
+rdBase.DisableLog("rdApp.warning")
 
 from .create_rdkit import create_rdkit
 

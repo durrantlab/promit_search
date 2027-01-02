@@ -16,7 +16,8 @@ from .link_JSON_mole import link_JSON_mole
 
 def main(type: str, input_JSON_dir: str | Path, input_mole_dir: str | Path, output_dir: str | Path,
          temp_input_dir: str | Path | None = None, hit_target: int = 2000, rmsd_cutoff: float = 2.0,
-         disable_order: list[str] = [], max_disable: int = -1, min_enable: int = 3, flatten: bool = True, 
+         disable_order: list[str] = ["Hydrophobic","Aromatic","Hydrogen","Ion"], seed: int = 135901, 
+         max_disable: int = -1, min_enable: int = 3, flatten: bool = True, 
          create_dir: bool = True):
     """Will take a directory with pharmacophore JSONs, and run an iterative
     pharmacophore search on them. Means it will keep searching until
@@ -48,7 +49,9 @@ def main(type: str, input_JSON_dir: str | Path, input_mole_dir: str | Path, outp
             Default: 2.0
         disable_order (optional): if the initial pharmacophore search does not return enough
             molecules, it will start disabling them. This is order it is
-            Default: ['hydrophobic', 'pipi', 'h-bond', 'electrostatic']
+            Default: ["Hydrophobic","Aromatic","Hydrogen","Ion"]
+        seed (optional): seed to use when determining which pharmacophores to disable
+            Default: 135901
         max_disable (optional): maximum number of pharmacophores that can be disabled
             -1 means any number can be disabled
             Default: -1.
@@ -75,11 +78,9 @@ def main(type: str, input_JSON_dir: str | Path, input_mole_dir: str | Path, outp
     # validate input directories and link JSON to molecule
     input_JSON_dir = Path(input_JSON_dir).resolve()
     input: dict[Path, Path] = link_JSON_mole(input_JSON_dir, input_mole_dir)
-    # setup the storage temp
-    storage_temp: Path = (output_dir / "temp_storage_l178js801ga").resolve()
-    # for each json, run the search
-    gen.dir_verify(storage_temp, True)
+    # run search
     if type == "manual":
+        logger.info("Starting pharmacophore search..")
         manual_loop(input, input_JSON_dir, output_dir, temp_input_dir, flatten, hit_target, 
             rmsd_cutoff, disable_order, seed, max_disable, min_enable)
     if type == "local":

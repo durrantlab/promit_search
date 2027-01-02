@@ -71,3 +71,4 @@ if literal_eval(os.environ.get("PROMIT_SEARCH_LOG", "False")):
         "PROMIT_SEARCH_LOG_FILE_PATH", None
     )
     enable_logging(level, stdout, log_file_path)
+    logger.info("logging enabled")

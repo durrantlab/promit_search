@@ -44,7 +44,7 @@ def search_manual(json_input: Path, initial_molecule: Chem.Mol, sdf_output: Path
         min_enable: the minimum number of pharmacophores to be enabled
     """
     # create iter pharm object
-    pharm_obj: iter_pharm = iter_pharm(json_input, temp_input, disable_order, seed, max_disable, min_enable)
+    pharm_obj: iter_pharm = iter_pharm(json_input, temp_input, disable_order, seed, max_disable, min_enable, hit_target)
     # create HashMap, mole_name --> RDKit
     mole_hash: dict[str, Chem.Mol] = {}
     # Loop until hit target reached
@@ -53,7 +53,7 @@ def search_manual(json_input: Path, initial_molecule: Chem.Mol, sdf_output: Path
         # create pharmacohore JSON
         curr_json: Path = pharm_obj.print_curr_json()
         # get user to upload, validate, and return results of the search
-        (sdfs, sdf_path) = user_input(curr_json.stem, curr_json, temp_input)
+        (sdfs, sdf_path) = user_input(curr_json, temp_input)
         if sdfs == None:
             break
         # update hash with new molecules
