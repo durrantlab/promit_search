@@ -37,6 +37,7 @@ FapC_VS/
 # testing outputs
 tests/*/output/*
 playground/*/output/*
+playground/*/temp/*
 !*.gitkeep
 
 # package version file

@@ -42,7 +42,8 @@ def update_hash(mole_hash: dict[str, Chem.Mol], moles: SDMolSupplier, initial_mo
         mol.SetDoubleProp("rmsd", rmsd)
         mole_hash[name] = mol
         new = new + 1
-        print(f"{new} new molecules added")
+        if new % 250 == 0:
+            logger.info("Total of {} new molecules added".format(new))
     # return
     logger.info("Found {} new molecules. Total is now {}".format(new, len(mole_hash)))
     return mole_hash
