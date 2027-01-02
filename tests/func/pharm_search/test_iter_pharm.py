@@ -224,6 +224,7 @@ def test_create_dict1(main_input_dir):
     assert(jsn2 != jsn3)
     assert(obj.next_iter())
     assert(obj.next_iter())
+    jsn3 = obj.create_json_dict()
     count = 0
     for point in jsn3["points"]:
         if point["name"] == "Hydrophobic" and point["enabled"]:
