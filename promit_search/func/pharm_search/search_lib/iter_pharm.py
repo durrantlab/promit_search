@@ -88,6 +88,11 @@ class iter_pharm:
         Repeats until a type is not reset.
         If all are reset back to 0, all possibilities have been tested
 
+        If too many pharmacophores are disabled / not enough enabled, 
+        will reset cycle to 0 and add 1 to next. This is so all
+        combinations of pharmacophores enabled / disable (while
+        meeting number constraints) are checked.
+
         Returns:
             If this is a valid iteration
         """
@@ -100,7 +105,12 @@ class iter_pharm:
             reset = self.increase_type(type)
             # if did not reach max break
             if not reset:
-                return self.check_enable_disable_counts()
+                # if too few pharmacophores, skip rest of this cycle
+                if not self.check_enable_disable_counts():
+                    self.iter_num_type[type] = [0 for m in self.iter_num_type[type]]
+                # if enough pharamcophores, cont as normal
+                else:
+                    return True
         # if reset all of them, no iterations remain
         return False
     
